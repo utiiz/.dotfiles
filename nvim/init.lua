@@ -84,6 +84,35 @@ I hope you enjoy your Neovim journey,
 P.S. You can delete this when you're done too. It's your config now! :)
 --]]
 
+vim.api.nvim_create_autocmd('VimEnter', {
+  desc = 'Set background color to NONE',
+  group = vim.api.nvim_create_augroup('set-background-none', { clear = true }),
+  callback = function()
+    -- Set background color to NONE
+    vim.cmd 'hi Normal ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi FidgetTitle ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi FidgetTask ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi NormalFloat ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi NormalNC ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi TelescopeNormal ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi TelescopeBorder ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi CursorLine ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi MiniStatuslineDevinfo ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi MiniStatuslineFilename ctermbg=NONE guibg=NONE'
+
+    vim.cmd 'hi DiffAdd ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi DiffChange ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi DiffDelete ctermbg=NONE guibg=NONE'
+    vim.cmd 'hi DiffText ctermbg=NONE guibg=NONE'
+
+    vim.diagnostic.config {
+      float = {
+        border = 'rounded', -- Set the border style for diagnostic floating windows
+      },
+    }
+  end,
+})
+
 -- Set <space> as the leader key
 -- See `:help mapleader`
 --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
@@ -162,6 +191,7 @@ vim.opt.tabstop = 4
 vim.opt.softtabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
+vim.opt.pumblend = 0
 
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
@@ -176,6 +206,10 @@ vim.keymap.set('n', '<Esc>', function()
   vim.cmd 'nohlsearch'
   -- vim.cmd 'call codeium#Clear()'
 end)
+vim.keymap.set({ 'n', 'v' }, '<leader>y', [["+y]])
+vim.keymap.set('n', '<leader>Y', [["+Y]])
+
+vim.keymap.set({ 'n', 'v' }, '<leader>d', [["_d]])
 
 -- Diagnostic keymaps
 vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, { desc = 'Go to previous [D]iagnostic message' })
@@ -257,6 +291,23 @@ vim.api.nvim_create_autocmd('BufLeave', {
   end,
 })
 
+vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
+  pattern = '*.feature',
+  command = 'set filetype=feature',
+})
+
+vim.api.nvim_create_autocmd('BufWritePre', {
+  callback = function(event)
+    local client = vim.lsp.get_active_clients { bufnr = event.buf }
+
+    for _, c in pairs(client) do
+      if c.name == 'eslint' then
+        vim.lsp.buf.format { async = false }
+      end
+    end
+  end,
+})
+
 -- Clear codeium suggestions on mode change
 vim.api.nvim_create_autocmd('ModeChanged', {
   desc = 'Clear codeium suggestions on mode change',
@@ -266,6 +317,12 @@ vim.api.nvim_create_autocmd('ModeChanged', {
     -- vim.cmd 'call codeium#Clear()'
   end,
 })
+
+vim.filetype.add {
+  extension = {
+    templ = 'html',
+  },
+}
 
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
@@ -287,7 +344,7 @@ vim.opt.rtp:prepend(lazypath)
 --    :Lazy update
 --
 -- NOTE: Here is where you install your plugins.
-require('lazy').setup {
+require('lazy').setup({
   -- NOTE: Plugins can be added with a link (or for a github repo: 'owner/repo' link).
   'tpope/vim-sleuth', -- Detect tabstop and shiftwidth automatically
 
@@ -310,15 +367,66 @@ require('lazy').setup {
   -- See `:help gitsigns` to understand what the configuration keys do
   { -- Adds git related signs to the gutter, as well as utilities for managing changes
     'lewis6991/gitsigns.nvim',
-    opts = {
-      signs = {
-        add = { text = '' },
-        change = { text = '' },
-        delete = { text = '' },
-        topdelete = { text = '' },
-        changedelete = { text = '' },
-      },
-    },
+    config = function()
+      require('gitsigns').setup {
+        -- See `:help gitsigns.txt`
+        preview_config = {
+          border = 'rounded', -- Set the border style for the preview window
+        },
+        signs = {
+          -- add = { text = '' },
+          -- change = { text = '' },
+          -- delete = { text = '' },
+          -- topdelete = { text = '' },
+          -- changedelete = { text = '' },
+          add = { text = '' },
+          change = { text = '' },
+          delete = { text = '' },
+          topdelete = { text = '' },
+          changedelete = { text = '' },
+        },
+        current_line_blame = true, -- Show blame information in the current line
+        current_line_blame_opts = {
+          virt_text_pos = 'eol', -- Position of the blame text
+          virt_text = { { ' ', 'Comment' } }, -- Virt text to show at the end of the line
+          delay = 50, -- Delay in milliseconds before showing blame
+        },
+        on_attach = function(bufnr)
+          local gs = package.loaded.gitsigns
+
+          -- Navigation
+          vim.keymap.set('n', ']c', function()
+            if vim.wo.diff then
+              return ']c'
+            end
+            vim.schedule(function()
+              gs.next_hunk()
+            end)
+            return '<Ignore>'
+          end, { expr = true, buffer = bufnr, desc = '[G]o to next [C]hange' })
+
+          vim.keymap.set('n', '[c', function()
+            if vim.wo.diff then
+              return '[c'
+            end
+            vim.schedule(function()
+              gs.prev_hunk()
+            end)
+            return '<Ignore>'
+          end, { expr = true, buffer = bufnr, desc = '[G]o to previous [C]hange' })
+
+          -- Preview hunk
+          vim.keymap.set('n', '<leader>gh', function()
+            gs.preview_hunk()
+          end, { buffer = bufnr, desc = '[G]it [H]unk Preview' })
+
+          -- Reset hunk
+          vim.keymap.set('n', '<leader>gr', function()
+            gs.reset_hunk()
+          end, { buffer = bufnr, desc = '[G]it [R]eset Hunk' })
+        end,
+      }
+    end,
   },
 
   -- NOTE: Plugins can also be configured to run lua code when they are loaded.
@@ -343,12 +451,12 @@ require('lazy').setup {
       require('which-key').setup()
 
       -- Document existing key chains
-      require('which-key').register {
-        ['<leader>c'] = { name = '[C]ode', _ = 'which_key_ignore' },
-        ['<leader>d'] = { name = '[D]ocument', _ = 'which_key_ignore' },
-        ['<leader>r'] = { name = '[R]ename', _ = 'which_key_ignore' },
-        ['<leader>s'] = { name = '[S]earch', _ = 'which_key_ignore' },
-        ['<leader>w'] = { name = '[W]orkspace', _ = 'which_key_ignore' },
+      require('which-key').add {
+        { '<leader>c', group = '[C]ode' },
+        { '<leader>d', group = '[D]ocument' },
+        { '<leader>r', group = '[R]ename' },
+        { '<leader>s', group = '[S]earch' },
+        { '<leader>w', group = '[W]orkspace' },
       }
     end,
   },
@@ -363,7 +471,6 @@ require('lazy').setup {
   { -- Fuzzy Finder (files, lsp, etc)
     'nvim-telescope/telescope.nvim',
     event = 'VimEnter',
-    branch = 'master',
     dependencies = {
       'nvim-lua/plenary.nvim',
       { -- If encountering errors, see telescope-fzf-native README for install instructions
@@ -419,12 +526,18 @@ require('lazy').setup {
         -- },
         pickers = {
           live_grep = {
-            hidden = true, -- This should allow live_grep to include hidden files as well
-            find_command = { 'rg', '--hidden', '--glob', '!.git/*' }, -- Custom find command for excluding .git folder
+            file_ignore_patterns = { 'node_modules/', '.git/' }, -- Ignore node_modules and .git folders
+            additional_args = function()
+              return { '--hidden', '--glob', '!.git/*' } -- Custom find command for excluding .git folder
+            end,
+            -- find_command = { 'rg', '--hidden', '--glob', '!.git/*' }, -- Custom find command for excluding .git folder
           },
           find_files = {
-            hidden = true, -- This should allow find_files to include hidden files as well
-            find_command = { 'rg', '--files', '--hidden', '--glob', '!.git/*' }, -- Custom find command for excluding .git folder
+            file_ignore_patterns = { 'node_modules/', '.git/' }, -- Ignore node_modules and .git folders
+            additional_args = function()
+              return { '--hidden', '--glob', '!.git/*' } -- Custom find command for excluding .git folder
+            end,
+            -- find_command = { 'rg', '--files', '--hidden', '--glob', '!.git/*' }, -- Custom find command for excluding .git folder
           },
         },
         extensions = {
@@ -471,7 +584,7 @@ require('lazy').setup {
       vim.keymap.set('n', '<leader>/', function()
         -- You can pass additional configuration to telescope to change theme, layout, etc.
         builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
-          winblend = 10,
+          winblend = 0,
           previewer = false,
         })
       end, { desc = '[/] Fuzzily search in current buffer' })
@@ -502,7 +615,24 @@ require('lazy').setup {
 
       -- Useful status updates for LSP.
       -- NOTE: `opts = {}` is the same as calling `require('fidget').setup({})`
-      { 'j-hui/fidget.nvim', opts = {} },
+      {
+        'j-hui/fidget.nvim',
+        opts = {
+          notification = {
+            window = {
+              winblend = 0, -- Set the window blend to 0 for no transparency
+              border = 'rounded', -- Set the border style for the window
+              normal_hl = 'Normal', -- Set the normal highlight group for the window
+            },
+          },
+          progress = {
+            display = {
+              progress_style = 'WarningMsg',
+              group_style = 'Title',
+            },
+          },
+        },
+      },
     },
     config = function()
       -- Brief Aside: **What is LSP?**
@@ -582,7 +712,9 @@ require('lazy').setup {
 
           -- Opens a popup that displays documentation about the word under your cursor
           --  See `:help K` for why this keymap
-          map('K', vim.lsp.buf.hover, 'Hover Documentation')
+          map('K', function()
+            vim.lsp.buf.hover { border = 'rounded' }
+          end, 'Hover Documentation')
 
           -- WARN: This is not Goto Definition, this is Goto Declaration.
           --  For example, in C this would take you to the header
@@ -615,6 +747,8 @@ require('lazy').setup {
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
 
+      local util = require 'lspconfig.util'
+
       -- Enable the following language servers
       --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
       --
@@ -637,7 +771,6 @@ require('lazy').setup {
         -- But for many setups, the LSP (`tsserver`) will work just fine
         -- tsserver = {},
         --
-
         lua_ls = {
           -- cmd = {...},
           -- filetypes { ...},
@@ -664,6 +797,45 @@ require('lazy').setup {
             },
           },
         },
+
+        ts_ls = {
+          on_attach = function(client, bufnr)
+            client.server_capabilities.documentFormattingProvider = false
+
+            local function organize_imports()
+              local params = {
+                command = '_typescript.organizeImports',
+                arguments = { vim.api.nvim_buf_get_name(0) },
+              }
+              vim.lsp.buf.execute_command(params)
+            end
+
+            vim.keymap.set('n', '<leader>oi', organize_imports, { buffer = bufnr, desc = 'Organize Imports' })
+
+            vim.api.nvim_create_autocmd('BufWritePre', {
+              buffer = bufnr,
+              pattern = { '*.ts', '*.tsx' },
+              callback = function()
+                organize_imports()
+              end,
+            })
+          end,
+        },
+
+        -- eslint = {
+        --   root_dir = util.root_pattern('.eslintrc', '.eslintrc.js', '.eslintrc.cjs', '.eslintrc.json', 'package.json'),
+        --   settings = {
+        --     format = { enable = true }, -- Enable formatting via eslint
+        --     workingDirectory = { mode = 'auto' },
+        --   },
+        --   on_attach = function(client, bufnr)
+        --     client.server_capabilities.documentFormattingProvider = false
+        --     vim.api.nvim_create_autocmd('BufWritePre', {
+        --       buffer = bufnr,
+        --       command = 'EslintFixAll',
+        --     })
+        --   end,
+        -- },
       }
 
       -- Ensure the servers and tools above are installed
@@ -672,18 +844,31 @@ require('lazy').setup {
       --    :Mason
       --
       --  You can press `g?` for help in this menu
-      require('mason').setup()
+      require('mason').setup {
+        ui = {
+          border = 'rounded', -- Set the border style for the Mason UI
+          icons = {
+            package_installed = '',
+            package_pending = '󰏖',
+            package_uninstalled = '󱧙',
+          },
+        },
+      }
 
       -- You can add other tools here that you want Mason to install
       -- for you, so that they are available from within Neovim.
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         'js-debug-adapter',
+        'cucumber-language-server', -- LSP for cucumber features
         'stylua', -- Used to format lua code
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       require('mason-lspconfig').setup {
+        ui = {
+          border = 'rounded', -- Set the border style for the Mason UI
+        },
         handlers = {
           function(server_name)
             local server = servers[server_name] or {}
@@ -695,11 +880,24 @@ require('lazy').setup {
           end,
         },
       }
+
+      -- vim.lsp.config.cucumber_language_server.setup {
+      --   cmd = { 'cucumber-language-server', '--stdio' },
+      --   filetypes = { 'cucumber', 'feature' },
+      --   root_dir = require('lspconfig.util').root_pattern('.git', 'package.json', 'features'),
+      --   settings = {
+      --     cucumber = {
+      --       features = { 'cypress/**/*.features' },
+      --       glue = { 'cypress/**/*.ts' },
+      --     },
+      --   },
+      -- }
     end,
   },
 
   { -- Autoformat
     'stevearc/conform.nvim',
+    tag = '',
     config = function()
       require('conform').setup {
         notify_on_error = false,
@@ -714,8 +912,8 @@ require('lazy').setup {
           --
           -- You can use a sub-list to tell conform to run *until* a formatter
           -- is found.
-          javascript = { { 'prettierd', 'prettier' } },
-          typescript = { { 'prettierd', 'prettier' } },
+          javascript = { 'prettierd', 'prettier', stop_after_first = true },
+          typescript = { 'prettierd', 'prettier', stop_after_first = true },
         },
       }
     end,
@@ -745,6 +943,7 @@ require('lazy').setup {
       --  into multiple repos for maintenance purposes.
       'hrsh7th/cmp-nvim-lsp',
       'hrsh7th/cmp-path',
+      'onsails/lspkind.nvim', -- Adds vscode-like pictograms to nvim-cmp
 
       -- If you want to add a bunch of pre-configured snippets,
       --    you can use this plugin to help you. It even has snippets
@@ -764,7 +963,7 @@ require('lazy').setup {
             luasnip.lsp_expand(args.body)
           end,
         },
-        completion = { completeopt = 'menu,menuone,noinsert' },
+        completion = { completeopt = 'menu,menuone,noinsert', col_offset = -3, side_padding = 0 },
 
         -- For an understanding of why these mappings were
         -- chosen, you will need to read `:help ins-completion`
@@ -810,6 +1009,21 @@ require('lazy').setup {
           { name = 'luasnip' },
           { name = 'path' },
         },
+        window = {
+          completion = cmp.config.window.bordered(),
+          documentation = cmp.config.window.bordered(),
+        },
+        formatting = {
+          fields = { 'kind', 'abbr', 'menu' },
+          format = function(entry, vim_item)
+            local kind = require('lspkind').cmp_format { mode = 'symbol_text', maxwidth = 50 }(entry, vim_item)
+            local strings = vim.split(kind.kind, '%s', { trimempty = true })
+            kind.kind = ' ' .. (strings[1] or '') .. ' '
+            kind.menu = '    (' .. (strings[2] or '') .. ')'
+
+            return kind
+          end,
+        },
       }
     end,
   },
@@ -826,6 +1040,24 @@ require('lazy').setup {
       -- You can configure highlights by doing something like
       vim.cmd.hi 'Comment gui=none'
       vim.cmd.hi 'FloatBorder guibg=#FF0000'
+
+      require('rose-pine').setup {
+        -- You can change the variant of the colorscheme here
+        variant = 'main', -- or 'moon', 'dawn', 'main'
+        disable_background = true, -- Disable background color
+        disable_float_background = true, -- Disable background color for floating windows
+        extend_background_behind_borders = true, -- Extend background color behind borders
+        dim_inactive = {
+          enabled = true, -- Dim inactive windows
+          shade = 'dark', -- Shade color for inactive windows
+          percentage = 0.15, -- Percentage of dimming
+        },
+        styles = {
+          bold = true, -- Enable bold text
+          italic = true, -- Enable italic text
+          transparent = true, -- Enable transparent background
+        },
+      }
 
       -- Load the colorscheme here
       vim.cmd.colorscheme 'rose-pine'
@@ -915,6 +1147,10 @@ require('lazy').setup {
     end,
   },
 
+  {
+    'fatih/vim-go',
+  },
+
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
     build = ':TSUpdate',
@@ -926,9 +1162,11 @@ require('lazy').setup {
         ensure_installed = { 'bash', 'c', 'html', 'lua', 'markdown', 'vim', 'vimdoc' },
         -- Autoinstall languages that are not installed
         auto_install = true,
-        highlight = { enable = true },
+        highlight = { enable = true, additional_vim_regex_hightlighting = false },
         indent = { enable = true },
       }
+
+      vim.treesitter.language.register('html', 'templ')
 
       -- There are additional nvim-treesitter modules that you can use to interact
       -- with nvim-treesitter. You should go explore a few and see what interests you:
@@ -957,7 +1195,22 @@ require('lazy').setup {
   --  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
   --    For additional information, see `:help lazy.nvim-lazy.nvim-structuring-your-plugins`
   { import = 'custom.plugins' },
-}
+}, {
+  ui = {
+    border = 'rounded', -- Set the border style for the Lazy UI
+    icons = {
+      cmd = '󰈙',
+      config = '󰆧',
+      event = '󰐆',
+      ft = '󰈭',
+      init = '󰒋',
+      keys = '󰌋',
+      plugin = '󰃠',
+      runtime = '󰓷',
+      source = '󰈚',
+    },
+  },
+})
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et

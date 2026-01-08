@@ -2,20 +2,32 @@
 --  I promise not to create any merge conflicts in this directory :)
 --
 -- See the kickstart.nvim README for more information
-return {
-  {
-    dependencies = {
-      'nvim-lua/plenary.nvim',
-    },
-    dir = '~/lab/gitlab-review.nvim',
-    name = 'gitlab-review',
-    dev = { true },
-    config = function()
-      local gitlab = require 'gitlab-review'
-      gitlab.setup()
+local js_based_languages = {
+  'javascript',
+  'javascriptreact',
+  'typescript',
+  'typescriptreact',
+  'vue',
+  'svelte',
+}
 
-      vim.keymap.set('n', '<leader>gcr', gitlab.get_current_repo, { desc = '[G]et [C]urrent [R]epo' })
-    end,
+return {
+  -- {
+  --   dependencies = {
+  --     'nvim-lua/plenary.nvim',
+  --   },
+  --   dir = '~/lab/gitlab-review.nvim',
+  --   name = 'gitlab-review',
+  --   dev = { true },
+  --   config = function()
+  --     local gitlab = require 'gitlab-review'
+  --     gitlab.setup()
+  --
+  --     vim.keymap.set('n', '<leader>gcp', gitlab.get_project, { desc = '[G]et [C]urrent [P]roject' })
+  --   end,
+  -- },
+  {
+    'ThePrimeagen/vim-be-good',
   },
   {
     'harrisoncramer/gitlab.nvim',
@@ -46,17 +58,27 @@ return {
       'antoinemadec/FixCursorHold.nvim',
       'nvim-treesitter/nvim-treesitter',
       'nvim-neotest/neotest-jest',
+      'marilari88/neotest-vitest',
     },
     config = function()
       local neo = require 'neotest'
       neo.setup {
+        floating = {
+          border = 'rounded',
+        },
+        output = {
+          use_syntax = true,
+        },
         adapters = {
-          require 'neotest-jest' {
-            jestCommand = 'npm test --',
-            env = { CI = true },
-            cwd = function(path)
-              return vim.fn.getcwd()
-            end,
+          -- require 'neotest-jest' {
+          --   jestCommand = 'npm test --',
+          --   env = { CI = true },
+          --   cwd = function(path)
+          --     return vim.fn.getcwd()
+          --   end,
+          -- },
+          require 'neotest-vitest' {
+            vitestCommand = 'npx vitest --minWorkers 1 --maxWorkers 4',
           },
         },
       }
@@ -88,14 +110,6 @@ return {
     end,
   },
   {
-    'iamcco/markdown-preview.nvim',
-    cmd = { 'MarkdownPreviewToggle', 'MarkdownPreview', 'MarkdownPreviewStop' },
-    ft = { 'markdown' },
-    build = function()
-      vim.fn['mkdp#util#install']()
-    end,
-  },
-  {
     'f-person/git-blame.nvim',
     config = function()
       vim.g.gitblame_date_format = '%d/%m/%Y'
@@ -117,7 +131,7 @@ return {
     end,
   },
   {
-    'Exafunction/codeium.vim',
+    'github/copilot.vim',
   },
   {
     'christoomey/vim-tmux-navigator',
@@ -193,4 +207,79 @@ return {
   {
     'joerdav/templ.vim',
   },
+  {
+    'kndndrj/nvim-dbee',
+    dependencies = {
+      'MunifTanjim/nui.nvim',
+    },
+    build = function()
+      -- Install tries to automatically detect the install method.
+      -- if it fails, try calling it with one of these parameters:
+      --    "curl", "wget", "bitsadmin", "go"
+      require('dbee').install()
+    end,
+    config = function()
+      require('dbee').setup(--[[optional config]])
+    end,
+  },
+  -- {
+  --   'kevinhwang91/nvim-ufo',
+  --   dependencies = {
+  --     'kevinhwang91/promise-async',
+  --     'nvim-treesitter/nvim-treesitter',
+  --     'nvim-tree/nvim-web-devicons',
+  --   },
+  --   config = function()
+  --     require('ufo').setup {
+  --       close_fold_kinds = { 'imports', 'comment' },
+  --       provider_selector = function(bufnr, filetype, buftype)
+  --         if vim.tbl_contains(js_based_languages, filetype) then
+  --           return { 'treesitter', 'indent' }
+  --         end
+  --         return { 'indent' }
+  --       end,
+  --       preview = {
+  --         win_config = {
+  --           winhighlight = 'NormalFloat:NormalFloat,FloatBorder:FloatBorder',
+  --           border = 'rounded',
+  --           winblend = 0,
+  --         },
+  --       },
+  --       fold_virt_text_handler = function(virtText, lnum, endLnum, width, truncate)
+  --         local newVirtText = {}
+  --         local suffix = ('  %d '):format(endLnum - lnum + 1)
+  --         local sufWidth = vim.fn.strdisplaywidth(suffix)
+  --         local targetWidth = width - sufWidth
+  --
+  --         local curWidth = 0
+  --         for _, chunk in ipairs(virtText) do
+  --           local chunkText = chunk[1]
+  --           local chunkWidth = vim.fn.strdisplaywidth(chunkText)
+  --           if targetWidth > curWidth + chunkWidth then
+  --             table.insert(newVirtText, chunk)
+  --           else
+  --             chunkText = truncate(chunkText, targetWidth - curWidth)
+  --             table.insert(newVirtText, { chunkText, chunk[2] })
+  --             break
+  --           end
+  --           curWidth = curWidth + chunkWidth
+  --         end
+  --
+  --         if #newVirtText > 0 then
+  --           table.insert(newVirtText, { suffix, 'MoreMsg' })
+  --         end
+  --
+  --         return newVirtText
+  --       end,
+  --     }
+  --
+  --     vim.keymap.set('n', 'zR', require('ufo').openAllFolds)
+  --     vim.keymap.set('n', 'zM', require('ufo').closeAllFolds)
+  --     vim.keymap.set('n', 'zr', require('ufo').openFoldsExceptKinds)
+  --     vim.keymap.set('n', 'zm', require('ufo').closeFoldsWith)
+  --     vim.keymap.set('n', 'zj', function()
+  --       require('ufo').peekFoldedLinesUnderCursor()
+  --     end, { desc = 'Peek folded lines under cursor' })
+  --   end,
+  -- },
 }

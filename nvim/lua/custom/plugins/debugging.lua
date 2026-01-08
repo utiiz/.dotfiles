@@ -1,54 +1,121 @@
-return {
-  'mfussenegger/nvim-dap',
-  dependencies = {
-    'nvim-neotest/nvim-nio',
-    'rcarriga/nvim-dap-ui',
-    'leoluz/nvim-dap-go',
-  },
-  config = function()
-    local dap = require 'dap'
-    local dapui = require 'dapui'
-
-    require('dapui').setup {}
-    require('dap-go').setup {}
-
-    dap.adapters['pwa-node'] = {
-      type = 'server',
-      host = '127.0.0.1',
-      port = '${port}',
-      executable = {
-        command = 'js-debug-adapter',
-        args = { '${port}' },
-      },
-    }
-
-    dap.configurations.javascript = {
-      {
-        name = 'Launch file',
-        type = 'pwa-node',
-        request = 'launch',
-        program = '${file}',
-        cwd = vim.fn.getcwd(),
-      },
-    }
-
-    dap.listeners.before.attach.dapui_config = function()
-      dapui.open()
-    end
-    dap.listeners.before.launch.dapui_config = function()
-      dapui.open()
-    end
-    dap.listeners.before.event_terminated.dapui_config = function()
-      dapui.close()
-    end
-    dap.listeners.before.event_exited.dapui_config = function()
-      dapui.close()
-    end
-
-    vim.keymap.set('n', '<leader>b', dap.toggle_breakpoint, { desc = 'Dap Toggle [B]reakpoint' })
-    vim.keymap.set('n', '<F1>', dap.continue, { desc = 'Dap Continue' })
-    vim.keymap.set('n', '<F2>', dap.step_over, { desc = 'Dap Step Over' })
-    vim.keymap.set('n', '<F3>', dap.step_into, { desc = 'Dap Step Into' })
-    vim.keymap.set('n', '<F4>', dap.step_out, { desc = 'Dap Step Out' })
-  end,
-}
+return {}
+-- return {
+--   'mfussenegger/nvim-dap',
+--   dependencies = {
+--     'rcarriga/nvim-dap-ui',
+--     'nvim-neotest/nvim-nio',
+--   },
+--   config = function()
+--     local dap = require 'dap'
+--     local dapui = require 'dapui'
+--
+--     dapui.setup {}
+--
+--     dap.adapters['pwa-node'] = {
+--       type = 'server',
+--       host = 'localhost',
+--       port = '${port}',
+--       executable = {
+--         command = 'node',
+--         args = { vim.fn.stdpath 'data' .. '/mason/packages/js-debug-adapter/js-debug/src/dapDebugServer.js', '${port}' },
+--       },
+--     }
+--
+--     -- JavaScript configuration (unchanged)
+--     dap.configurations['javascript'] = {
+--       {
+--         name = 'Launch',
+--         type = 'pwa-node',
+--         request = 'launch',
+--         program = '${file}',
+--         cwd = '${workspaceFolder}',
+--       },
+--       {
+--         name = 'Attach to node process',
+--         type = 'pwa-node',
+--         request = 'attach',
+--         rootPath = '${workspaceFolder}',
+--         processId = require('dap.utils').pick_process,
+--       },
+--     }
+--
+--     -- TypeScript configuration with tsx
+--     dap.configurations['typescript'] = {
+--       {
+--         name = 'Launch with tsx',
+--         type = 'pwa-node',
+--         request = 'launch',
+--         program = '${file}',
+--         cwd = '${workspaceFolder}',
+--         runtimeExecutable = 'tsx',
+--         runtimeArgs = {},
+--       },
+--       {
+--         name = 'Debug Jest Tests',
+--         type = 'pwa-node',
+--         request = 'launch',
+--         program = '${workspaceFolder}/node_modules/.bin/jest',
+--         args = { '--runInBand', '--no-coverage', '--no-cache', '${relativeFile}' },
+--         cwd = '${workspaceFolder}',
+--         console = 'integratedTerminal',
+--         internalConsoleOptions = 'neverOpen',
+--       },
+--       {
+--         name = 'Debug Vitest Tests',
+--         type = 'pwa-node',
+--         request = 'launch',
+--         program = '${workspaceFolder}/node_modules/.bin/vitest',
+--         args = { 'run', '${relativeFile}' },
+--         cwd = '${workspaceFolder}',
+--         console = 'integratedTerminal',
+--         internalConsoleOptions = 'neverOpen',
+--       },
+--       {
+--         name = 'Debug Current Test File',
+--         type = 'pwa-node',
+--         request = 'launch',
+--         program = '${workspaceFolder}/node_modules/.bin/vitest',
+--         args = { '--no-coverage', '--no-cache', '${file}' },
+--         cwd = '${workspaceFolder}',
+--         console = 'integratedTerminal',
+--         internalConsoleOptions = 'neverOpen',
+--         skipFiles = { '<node_internals>/**' },
+--       },
+--       {
+--         name = 'Launch with tsx (from node_modules)',
+--         type = 'pwa-node',
+--         request = 'launch',
+--         program = '${file}',
+--         cwd = '${workspaceFolder}',
+--         runtimeExecutable = 'node',
+--         runtimeArgs = { './node_modules/.bin/tsx' },
+--       },
+--       {
+--         name = 'Attach to node process',
+--         type = 'pwa-node',
+--         request = 'attach',
+--         rootPath = '${workspaceFolder}',
+--         processId = require('dap.utils').pick_process,
+--       },
+--     }
+--
+--     dap.listeners.before.attach.dapui_config = function()
+--       dapui.open()
+--     end
+--     dap.listeners.before.launch.dapui_config = function()
+--       dapui.open()
+--     end
+--     dap.listeners.before.event_terminate.dapui_config = function()
+--       dapui.close()
+--     end
+--     dap.listeners.before.event_exited.dapui_config = function()
+--       dapui.close()
+--     end
+--
+--     vim.keymap.set('n', '<leader>dc', dap.continue, { desc = 'Start/Continue Debugging' })
+--     vim.keymap.set('n', '<leader>do', dap.step_over, { desc = 'Step Over' })
+--     vim.keymap.set('n', '<leader>di', dap.step_into, { desc = 'Step Into' })
+--     vim.keymap.set('n', '<leader>du', dap.step_out, { desc = 'Step Out' })
+--     vim.keymap.set('n', '<leader>db', dap.toggle_breakpoint, { desc = 'Toggle Breakpoint' })
+--   end,
+-- }
