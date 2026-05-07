@@ -68,27 +68,18 @@ sketchybar --default "${defaults[@]}"
 
 sketchybar --add event aerospace_workspace_change
 
-# Left
-# sketchybar --add item github left \
-#            --set github icon="$GITHUB" \
-#            --set github icon.color=$WHITE \
-#            --set github label.drawing=off \
-#            --set github icon.font="JetBrainsMono Nerd Font:Bold:23.0" \
-#            --set github icon.padding_left=10
-
 source "$ITEM_DIR/gitlab.sh"
-# source "$ITEM_DIR/pomodoro_history.sh"
 
 # Center
 SPACE_ICONS=("1" "2" "3" "4" "5" "6")
-# NUMBER_OF_WORKSPACES=$(aerospace list-windows --all --format %{workspace} | sort -n | tail -n1)
+SPACE_NAME=("Dev" "Browser" "Communication" "Music" "Test" "Infra")
 
 for i in "${SPACE_ICONS[@]}";
 do
   sid="$(($i))"
   aero=(
     script="$PLUGIN_DIR/space.sh"
-    click_script="aerospace workspace $sid"
+    click_script="aerospace workspace ${SPACE_NAME[$i - 1]}"
     icon.background.color="$GRAY"
     icon.background.height=10
     icon.background.corner_radius=10
@@ -97,9 +88,9 @@ do
     icon.padding_left=5
   )
 
-  sketchybar --add item aerospace."$sid" center \
-             --set aerospace."$sid" "${aero[@]}" \
-             --subscribe aerospace."$sid" aerospace_workspace_change
+  sketchybar --add item "${SPACE_NAME[$i - 1]}" center \
+             --set "${SPACE_NAME[$i - 1]}" "${aero[@]}" \
+             --subscribe "${SPACE_NAME[$i - 1]}" aerospace_workspace_change
 done
 
 # Right
@@ -107,9 +98,6 @@ source "$ITEM_DIR/calendar.sh"
 source "$ITEM_DIR/aerospace_cleanup.sh"
 source "$ITEM_DIR/aerospace_move.sh"
 source "$ITEM_DIR/screenshot.sh"
-# source "$ITEM_DIR/pomodoro.sh"
-# source "$ITEM_DIR/pomodoro_work.sh"
-# source "$ITEM_DIR/pomodoro_break.sh"
 
 sketchybar --hotload on
 
