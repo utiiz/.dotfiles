@@ -1,0 +1,12 @@
+# Theme
+theme = rose-pine
+
+# Font
+#font-family = JetBrainsMono Nerd Font Mono
+
+# Transparency
+background-opacity = 0.8
+background-blur = 47
+
+# Optional but recommended so apps like Neovim/Tmux keep transparency
+background-opacity-cells = true
