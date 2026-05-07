@@ -5,7 +5,8 @@ error_symbol = "[](bold #F02E6E)"
 [directory]
 truncation_length = 1
 truncation_symbol = "./"
-style = "fg:#94e2d5"
+# style = "fg:#94e2d5"
+style = "fg:#31748f"
 
 [package]
 style = "red bold"
