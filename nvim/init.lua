@@ -439,6 +439,48 @@ do
   ---@diagnostic disable-next-line: duplicate-set-field
   statusline.section_location = function() return '%2l:%-2v' end
 
+  statusline.section_mode = function()
+    local CTRL_S = vim.api.nvim_replace_termcodes('<C-S>', true, true, true)
+    local CTRL_V = vim.api.nvim_replace_termcodes('<C-V>', true, true, true)
+    local modes = setmetatable({
+      ['n'] = { long = 'Normal', short = 'N', hl = 'MiniStatuslineModeNormal' },
+      ['v'] = { long = 'Visual', short = 'V', hl = 'MiniStatuslineModeVisual' },
+      ['V'] = { long = 'V-Line', short = 'V-L', hl = 'MiniStatuslineModeVisual' },
+      [CTRL_V] = { long = 'V-Block', short = 'V-B', hl = 'MiniStatuslineModeVisual' },
+      ['s'] = { long = 'Select', short = 'S', hl = 'MiniStatuslineModeVisual' },
+      ['S'] = { long = 'S-Line', short = 'S-L', hl = 'MiniStatuslineModeVisual' },
+      [CTRL_S] = { long = 'S-Block', short = 'S-B', hl = 'MiniStatuslineModeVisual' },
+      ['i'] = { long = 'Insert', short = 'I', hl = 'MiniStatuslineModeInsert' },
+      ['R'] = { long = 'Replace', short = 'R', hl = 'MiniStatuslineModeReplace' },
+      ['c'] = { long = 'Command', short = 'C', hl = 'MiniStatuslineModeCommand' },
+      ['r'] = { long = 'Prompt', short = 'P', hl = 'MiniStatuslineModeOther' },
+      ['!'] = { long = 'Shell', short = 'Sh', hl = 'MiniStatuslineModeOther' },
+      ['t'] = { long = 'Terminal', short = 'T', hl = 'MiniStatuslineModeOther' },
+    }, {
+      -- By default return 'Unknown' but this shouldn't be needed
+      __index = function()
+        return { long = 'Unknown', short = 'U', hl = '%#MiniStatuslineModeOther#' }
+      end,
+    })
+    local mode_info = modes[vim.fn.mode()]
+
+    return mode_info.short, mode_info.hl
+  end
+
+  ---@diagnostic disable-next-line: duplicate-set-field
+  -- statusline.section_fileinfo = function()
+  -- local git_blame = require 'gitblame'
+  -- return git_blame.get_current_blame_text()
+  -- end
+
+  vim.cmd.hi 'MiniStatuslineModeNormal guibg=#9CCFD8 guifg=#26233A'
+  vim.cmd.hi 'MiniStatuslineModeInsert guibg=#F6C177 guifg=#26233A'
+  vim.cmd.hi 'MiniStatuslineModeVisual guibg=#EB6F92 guifg=#26233A'
+  vim.cmd.hi 'MiniStatuslineModeCommand guibg=#EB6F92 guifg=#26233A'
+  vim.cmd.hi 'MiniStatuslineModeReplace guibg=#EB6F92 guifg=#26233A'
+  vim.cmd.hi 'MiniStatuslineModeOther guibg=#EB6F92 guifg=#26233A'
+
+
   -- ... and there is more!
   --  Check out: https://github.com/nvim-mini/mini.nvim
 end
@@ -525,16 +567,16 @@ do
       local buf = event.buf
 
       -- Find references for the word under your cursor.
-      vim.keymap.set('n', 'grr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
+      vim.keymap.set('n', 'gr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
 
       -- Jump to the implementation of the word under your cursor.
       -- Useful when your language has ways of declaring types without an actual implementation.
-      vim.keymap.set('n', 'gri', builtin.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
+      vim.keymap.set('n', 'gI', builtin.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
 
       -- Jump to the definition of the word under your cursor.
       -- This is where a variable was first declared, or where a function is defined, etc.
       -- To jump back, press <C-t>.
-      vim.keymap.set('n', 'grd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
+      vim.keymap.set('n', 'gd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
 
       -- Fuzzy find all the symbols in your current document.
       -- Symbols are things like variables, functions, types, etc.
@@ -548,6 +590,21 @@ do
       -- Useful when you're not sure what type a variable is and you want to see
       -- the definition of its *type*, not where it was *defined*.
       vim.keymap.set('n', 'grt', builtin.lsp_type_definitions, { buffer = buf, desc = '[G]oto [T]ype Definition' })
+
+      -- Rename the variable under your cursor
+      --  Most Language Servers support renaming across files, etc.
+      vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, { buffer = buf, desc = '[R]e[n]ame' })
+
+      -- Execute a code action, usually your cursor needs to be on top of an error
+      -- or a suggestion from your LSP for this to activate.
+      vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, { buffer = buf, desc = '[C]ode [A]ction' })
+
+
+      -- Opens a popup that displays documentation about the word under your cursor
+      --  See `:help K` for why this keymap
+      vim.keymap.set('n', 'K', function()
+        vim.lsp.buf.hover { border = 'rounded' }
+      end, { buffer = buf, desc = 'Hover Documentation' })
     end,
   })
 
