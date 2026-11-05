@@ -18,7 +18,15 @@ neo.setup {
   },
   adapters = {
     require 'neotest-jest' {
-      jestCommand = 'pnpm run test --',
+      jestCommand = function(path)
+        if path and path:match("%.e2e%-spec%.ts$") then
+          return "npm run test:e2e --"
+        elseif path and path:match("alexi%-back") then
+          return "npm run test:unit --"
+        else
+          return "npm run test --"
+        end
+      end,
       env = { CI = true },
       cwd = function(path)
         return vim.fn.getcwd()

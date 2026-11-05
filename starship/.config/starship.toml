@@ -6,18 +6,23 @@ error_symbol = "[](bold #F02E6E)"
 truncation_length = 1
 truncation_symbol = "./"
 # style = "fg:#94e2d5"
-style = "fg:#31748f"
+style = "fg:#31748f bold"
+format = "📁 [$path]($style)[$read_only]($read_only_style) "
 
 [package]
 style = "red bold"
 symbol = "🚀 "
 
 [git_branch]
-symbol = "  "
+# symbol = " "
+symbol = "🦊 "
 style = "#F02E6E bold"
 
 [git_status]
 style = "#F02E6E bold"
+
+[git_metrics]
+disabled = false
 
 [hostname]
 ssh_symbol = "🌏 "

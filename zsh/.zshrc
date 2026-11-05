@@ -3,6 +3,8 @@ source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # Add scripts to path
 export PATH="$HOME/.local/scripts/:$PATH"
+export PATH="$HOME/bin/.local/scripts/:$PATH"
+export PATH="$PATH:/mnt/c/Users/tanguy.kervran/AppData/Local/Programs/Microsoft VS Code/bin"
 
 # Add starship
 eval "$(starship init zsh)"
@@ -13,7 +15,7 @@ alias vim="nvim"
 alias gs="git switch"
 alias gsd="git switch dev"
 alias gse="git switch eraser-$1"
-alias ll="exa -a -l --icons --octal-permissions --header --group-directories-first --color=always --sort=type"
+alias ll="eza -a -l --icons --octal-permissions --header --group-directories-first --color=always --sort=type"
 alias xclip="clip.exe"
 
 # Add key bindings
@@ -32,6 +34,12 @@ export NVM_DIR="$HOME/.nvm"
 
 # bun completions
 [ -s "/home/tuteaz/.bun/_bun" ] && source "/home/tuteaz/.bun/_bun"
+
+# Zoxide
+eval "$(zoxide init zsh)"
+
+# Keychain
+eval "$(keychain --eval --quiet id_rsa)"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"

@@ -38,3 +38,8 @@ vim.keymap.set('n', '<leader>zo', '<cmd>:tabclose<cr>', { desc = '[Z]oom [O]ut' 
 -- Split
 vim.keymap.set('n', '<leader>wsh', '<cmd>:split<cr>', { desc = '[W]orkspace [S]plit [H]orizontal' })
 vim.keymap.set('n', '<leader>wsv', '<cmd>:vsplit<cr>', { desc = '[W]orkspace [S]plit [V]ertical' })
+
+-- Clipboard the current file path
+vim.keymap.set('n', '<leader>yp', '<cmd>let @+ = "npm run test:unit -- " .. expand("%")<cr>', {
+  desc = '[Y]ank [P]ath as test command',
+})

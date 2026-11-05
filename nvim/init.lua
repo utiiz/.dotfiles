@@ -552,7 +552,15 @@ do
   vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
   vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
   vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-  vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
+  -- vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
+  vim.keymap.set('n', '<leader>sg', function()
+  builtin.live_grep({
+    additional_args = function()
+      return { "--glob", "!*.spec.ts" }
+    end,
+  })
+end, { desc = '[S]earch by [G]rep' })
+  vim.keymap.set('n', '<leader>sa', builtin.live_grep, { desc = '[S]earch [A]ll' })
   vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
   vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
   vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
@@ -790,6 +798,16 @@ do
       },
     },
     ts_ls = {
+      filetypes = { 'typescript', 'javascript', 'javascriptreact', 'typescriptreact', 'vue' },
+      init_options = {
+        plugins = {
+          {
+            name = '@vue/typescript-plugin',
+            location = vim.fn.stdpath('data') .. '/mason/packages/vue-language-server/node_modules/@vue/language-server',
+            languages = { 'vue' },
+          },
+        },
+      },
       on_attach = function(client, bufnr)
         client.server_capabilities.documentFormattingProvider = false
 
@@ -807,20 +825,13 @@ do
           end
           local client = clients[1]
           client:exec_cmd(params)
-          vim.notify("Imports sorted", vim.log.levels.INFO)
+          -- vim.notify("Imports sorted", vim.log.levels.INFO)
         end
 
         vim.keymap.set('n', '<leader>oi', organize_imports, { buffer = bufnr, desc = 'Organize Imports' })
-
-        vim.api.nvim_create_autocmd('BufWritePre', {
-          buffer = bufnr,
-          pattern = { '*.ts', '*.tsx' },
-          callback = function()
-            organize_imports()
-          end,
-        })
       end,
     },
+    vue_ls = {},
   }
 
   vim.pack.add {
@@ -867,6 +878,11 @@ do
       local enabled_filetypes = {
         -- lua = true,
         -- python = true,
+        javascript = true,
+        typescript = true,
+        javascriptreact = true,
+        typescriptreact = true,
+        vue = true,
       }
       if enabled_filetypes[vim.bo[bufnr].filetype] then
         return { timeout_ms = 500 }
@@ -875,7 +891,7 @@ do
       end
     end,
     default_format_opts = {
-      lsp_format = 'fallback', -- Use external formatters if configured below, otherwise use LSP formatting. Set to `false` to disable LSP formatting entirely.
+      lsp_format = 'never', -- Use external formatters if configured below, otherwise use LSP formatting. Set to `false` to disable LSP formatting entirely.
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
@@ -888,6 +904,9 @@ do
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
       javascript = { 'prettierd', 'prettier', stop_after_first = true },
       typescript = { 'prettierd', 'prettier', stop_after_first = true },
+      javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+      typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+      vue = { 'prettierd', 'prettier', stop_after_first = true },
     },
   }
 
