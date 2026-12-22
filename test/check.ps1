@@ -1,8 +1,13 @@
 # Check an install made by install.ps1
 $failed = $false
 function Test-That($name, [scriptblock]$test) {
-    try { $result = & $test } catch { $result = $false; Write-Host "     $_" }
-    if ($result) { Write-Host "ok   $name" } else { Write-Host "FAIL $name"; $script:failed = $true }
+    $detail = ''
+    try { $result = & $test } catch { $result = $false; $detail = "$_" }
+    if ($result) { Write-Host "ok   $name"; return }
+    Write-Host "FAIL $name $detail"
+    # Show it on the GitHub run page
+    if ($env:CI) { Write-Host "::error::${name}: $($detail -replace '\r?\n', '%0A')" }
+    $script:failed = $true
 }
 $startup = [Environment]::GetFolderPath('Startup')
 $yasb = "$HOME\.bin\yasb"
@@ -25,7 +30,10 @@ Test-That 'Windows Terminal profile' {
 Test-That 'yasb loads the config and the GitLab widget' {
     $env:PYTHONPATH = "$yasb\src"
     $env:QT_QPA_PLATFORM = 'offscreen'
-    & "$yasb\.venv\Scripts\python.exe" "$PSScriptRoot\check_yasb.py" | Out-Host
-    $LASTEXITCODE -eq 0
+    # Python writes warnings to stderr: only the exit code matters
+    $ErrorActionPreference = 'Continue'
+    $output = cmd /c "`"$yasb\.venv\Scripts\python.exe`" `"$PSScriptRoot\check_yasb.py`" 2>&1" | Out-String
+    if ($LASTEXITCODE -ne 0) { throw $output }
+    $true
 }
 if ($failed) { exit 1 }
