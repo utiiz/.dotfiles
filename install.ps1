@@ -44,6 +44,8 @@ function Set-SessionProxy {
 }
 
 function Install-Scoop {
+    # A terminal opened before the first install does not have it in its PATH yet
+    if (Test-Path "$HOME\scoop\shims") { $env:Path = "$HOME\scoop\shims;$env:Path" }
     if (-not (Test-Command scoop)) {
         Write-Step 'Scoop'
         try { Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force } catch { Write-Host "    execution policy unchanged: $_" }
