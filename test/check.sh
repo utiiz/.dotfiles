@@ -12,6 +12,8 @@ for cmd in nvim node starship zoxide fzf rg jq kubectl tree-sitter bun eza tmux 
   ok "$cmd in zsh" zsh -ic "command -v $cmd"
 done
 ok "zshrc loads without error" bash -c '! zsh -ic exit 2>&1 | grep -iE "error|not found|no such file"'
+ok "ssh config" bash -c 'ssh -G github.com | grep -qi "^addkeystoagent \(yes\|true\)"'
+ok "no key loaded by the shell" bash -c '! grep -E "ssh-add|keychain .*id_" ~/.zshrc'
 ok "git config" bash -c '[ "$(git config user.name)" = "Tanguy Kervran" ]'
 ok "tmux config" bash -c 'TMUX_TMPDIR=$(mktemp -d) tmux -f ~/.tmux.conf new-session -d "sleep 5"'
 for plugin in tmux-sensible tmux-resurrect tmux-continuum tmux-yank vim-tmux-navigator; do

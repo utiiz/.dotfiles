@@ -50,7 +50,7 @@ Ce que les scripts ne peuvent pas faire à ta place.
 ### Partout
 
 1. Ouvrir un **nouveau terminal**, lancer `nvim` une fois et attendre la fin des installations (plugins, puis Mason).
-2. Créer une clé SSH et l'ajouter à GitHub ou GitLab. Toute clé de `~/.ssh` qui a son `.pub` est chargée automatiquement.
+2. Créer une clé SSH et l'ajouter à GitHub ou GitLab. Ouvrir un terminal ne demande jamais la passphrase : elle est demandée à la première utilisation de la clé, puis gardée par l'agent (jusqu'au redémarrage de WSL, ou définitivement dans le trousseau sur Mac).
    ```sh
    ssh-keygen -t ed25519 -C "ton@email"
    cat ~/.ssh/id_ed25519.pub
@@ -108,6 +108,7 @@ Créés par l'installation (sous Debian et macOS) et jamais versionnés :
 | --- | --- |
 | `~/.zshrc.local` | Alias, variables et proxy de la mission |
 | `~/.gitconfig.local` | Email de la mission, stockage des identifiants |
+| `~/.ssh/config` | Une entrée par serveur : quelle clé pour quel GitLab ou GitHub. Un fichier existant n'est pas modifié |
 | `~/.config/dotfiles/nvim.lua` | Réglages Neovim privés, comme les domaines GitLab internes de git-blame |
 | `~/.config/dotfiles/snippets.txt` | Une ligne par texte à copier avec `snippet` |
 

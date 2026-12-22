@@ -153,6 +153,23 @@ link_configs() {
 -- Settings private to this machine, loaded before the plugins. Example:
 -- vim.g.gitblame_remote_domains = { ['ssh.gitlab.example.com'] = 'gitlab.example.com' }
 LUA
+  (umask 077; mkdir -p "$HOME/.ssh")
+  create "$HOME/.ssh/config" <<'SSH'
+# One block per mission, for example:
+# Host gitlab.example.com
+#     User git
+#     IdentityFile ~/.ssh/id_ed25519_work
+#     IdentitiesOnly yes
+
+# The passphrase is asked on the first use of a key, then the agent keeps it
+# (on macOS, the Keychain remembers it for good)
+Host *
+    AddKeysToAgent yes
+    IgnoreUnknown UseKeychain
+    UseKeychain yes
+SSH
+  grep -qi '^[[:space:]]*AddKeysToAgent' "$HOME/.ssh/config" ||
+    warn "Add 'AddKeysToAgent yes' under 'Host *' in ~/.ssh/config, or the passphrase is asked on every use"
   if [ "$OS" = Darwin ]; then
     create "$HOME/.config/dotfiles/.env" <"$DOTFILES/.env.example"
     create "$HOME/.gitconfig.local" <<'GIT'

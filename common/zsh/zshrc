@@ -47,17 +47,10 @@ export FZF_DEFAULT_OPTS='
 	--color=marker:#eb6f92,spinner:#f6c177,header:#31748F'
 
 # ---- SSH --------------------------------------------------------------
-if [ -n "$IS_MAC" ]; then
-  ssh-add --apple-load-keychain -q 2>/dev/null
-elif command -v keychain >/dev/null; then
-  # Load every private key that has a matching .pub
-  ssh_keys=()
-  for pub in "$HOME"/.ssh/*.pub(N); do
-    [ -f "${pub%.pub}" ] && ssh_keys+=("${pub%.pub}")
-  done
-  (( ${#ssh_keys} )) && eval "$(keychain --eval --quiet "${ssh_keys[@]}")"
-  unset ssh_keys pub
-fi
+# Only start (or reuse) the agent: no key is loaded here, so no passphrase is asked.
+# ssh adds a key on its first use, see AddKeysToAgent in ~/.ssh/config.
+# macOS has its own agent.
+[ -z "$IS_MAC" ] && command -v keychain >/dev/null && eval "$(keychain --eval --quiet)"
 
 # ---- Machine-specific settings (never committed) ----------------------
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
