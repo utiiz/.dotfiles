@@ -1,6 +1,6 @@
 # Set up Windows (komorebi, whkd, yasb), then Debian in WSL. Safe to run again.
 #
-#   irm https://raw.githubusercontent.com/utiiz/.dotfiles/2027/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/utiiz/.dotfiles/main/install.ps1 | iex
 #   .\install.ps1             everything
 #   .\install.ps1 -SkipWsl    Windows only
 #   .\install.ps1 -NoStart    do not start komorebi and yasb
@@ -10,7 +10,7 @@ param([switch]$SkipWsl, [switch]$NoStart)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$branch     = if ($env:DOTFILES_BRANCH) { $env:DOTFILES_BRANCH } else { '2027' }
+$branch     = if ($env:DOTFILES_BRANCH) { $env:DOTFILES_BRANCH } else { 'main' }
 $repo       = 'https://github.com/utiiz/.dotfiles.git'
 $cloneDir   = "$HOME\.dotfiles"
 $yasbDir    = "$HOME\.bin\yasb"

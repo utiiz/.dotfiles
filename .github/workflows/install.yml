@@ -3,7 +3,7 @@ name: install
 # Runs the real installers on blank machines
 on:
   push:
-    branches: ["2027"]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

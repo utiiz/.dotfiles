@@ -1,4 +1,4 @@
-# .dotfiles 2027
+# .dotfiles
 
 Le même environnement sur **Windows** (komorebi + yasb, et Debian dans WSL) et sur **macOS** (Spaceman + sketchybar).
 
@@ -13,7 +13,7 @@ Les scripts installent les paquets, relient les configs et peuvent être relanc�
 Dans PowerShell, **sans** droits administrateur :
 
 ```powershell
-irm https://raw.githubusercontent.com/utiiz/.dotfiles/2027/install.ps1 | iex
+irm https://raw.githubusercontent.com/utiiz/.dotfiles/main/install.ps1 | iex
 ```
 
 Le script installe la partie Windows, puis Debian. Si WSL n'a jamais été activé, Windows demande les droits administrateur et un redémarrage : redémarre, puis relance la même commande.
@@ -23,7 +23,7 @@ Le script installe la partie Windows, puis Debian. Si WSL n'a jamais été activ
 Dans Terminal :
 
 ```sh
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/utiiz/.dotfiles/2027/install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/utiiz/.dotfiles/main/install.sh)"
 ```
 
 Homebrew et SF Pro demandent ton mot de passe.
@@ -32,7 +32,7 @@ Homebrew et SF Pro demandent ton mot de passe.
 
 ```sh
 sudo apt update && sudo apt install -y curl
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/utiiz/.dotfiles/2027/install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/utiiz/.dotfiles/main/install.sh)"
 ```
 
 ### Options
@@ -178,7 +178,7 @@ test/                      vérifications lancées par la CI
 | Problème | Solution |
 | --- | --- |
 | Rien ne se télécharge (proxy d'entreprise) | Sur Windows, le proxy système est repris automatiquement. Sur Mac et Debian : `export https_proxy=http://hote:port http_proxy=http://hote:port` avant l'installation, puis dans `~/.zshrc.local` |
-| `~/.dotfiles exists on another branch` | `git -C ~/.dotfiles fetch`, puis `git -C ~/.dotfiles switch 2027` |
+| `~/.dotfiles exists on another branch` | `git -C ~/.dotfiles fetch`, puis `git -C ~/.dotfiles switch main` |
 | mise : erreur 403 ou « rate limit » | Limite GitHub par adresse IP : attendre une heure ou définir `MISE_GITHUB_TOKEN`, puis `mise install` |
 | yasb n'apparaît pas | Lire `~\.config\yasb\yasb.log` |
 | Les pastilles du Mac ne bougent pas | `spaceman ctl status` doit répondre, puis `sketchybar --reload` |

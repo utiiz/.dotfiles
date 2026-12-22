@@ -7,7 +7,7 @@
 # Environment: DOTFILES_BRANCH, DOTFILES_REPO, DOTFILES_NO_START=1 (do not start apps)
 set -euo pipefail
 
-BRANCH="${DOTFILES_BRANCH:-2027}"
+BRANCH="${DOTFILES_BRANCH:-main}"
 REPO="${DOTFILES_REPO:-https://github.com/utiiz/.dotfiles.git}"
 CLONE_DIR="$HOME/.dotfiles"
 OS="$(uname -s)"
