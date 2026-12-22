@@ -6,6 +6,7 @@
 [alias]
   cm = commit -m
   alias = ! git config --get-regexp ^alias\\. | sed -e s/^alias\\.// -e s/\\ /\\ =\\ /
+  lint = "!f() { git diff HEAD --name-only --diff-filter=ACMR -z | xargs -0 -r -n 50 npx eslint --; }; f"
   todo = ! git grep --extended-regexp -I --line-number --break --heading --color=auto 'TODO|FIXME'
   todo-list = ! git grep --extended-regexp -I --line-number --count 'TODO|FIXME'
   st = status

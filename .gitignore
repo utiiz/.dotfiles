@@ -3,3 +3,6 @@ tmux/plugins/
 nvim/.config/nvim/plugin/packer_compiled.lua
 
 lazy-lock.json
+
+# Secrets
+.env
