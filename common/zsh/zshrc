@@ -1,0 +1,69 @@
+# ---- OS ---------------------------------------------------------------
+case "$(uname -s)" in
+  Darwin) IS_MAC=1 ;;
+  *) [ -n "$WSL_DISTRO_NAME" ] && IS_WSL=1 ;;
+esac
+
+if [ -n "$IS_MAC" ]; then
+  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [ -x "$brew_bin" ] && { eval "$($brew_bin shellenv)"; break; }
+  done
+  unset brew_bin
+fi
+
+# ---- PATH -------------------------------------------------------------
+export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
+
+# mise : node, neovim, starship, fzf, etc. (~/.config/mise/config.toml)
+command -v mise >/dev/null && eval "$(mise activate zsh)"
+
+# ---- History / completion ---------------------------------------------
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE
+autoload -Uz compinit && compinit -i
+
+# ---- Aliases ----------------------------------------------------------
+export EDITOR=nvim
+alias py="python3"
+alias g="git"
+alias vim="nvim"
+alias gs="git switch"
+alias gsd="git switch dev"
+gse() { git switch "eraser-$1"; }
+alias ll="eza -a -l --icons --octal-permissions --header --group-directories-first --color=always --sort=type"
+# Same command to copy on both systems
+[ -n "$IS_WSL$IS_MAC" ] && alias xclip="cb-copy"
+
+# ---- Tools ------------------------------------------------------------
+command -v starship >/dev/null && eval "$(starship init zsh)"
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
+export FZF_DEFAULT_OPTS='
+	--color=fg:#908caa,bg:#191724,hl:#ebbcba
+	--color=fg+:#e0def4,bg+:#26233a,hl+:#ebbcba
+	--color=info:#9ccfd8,prompt:#908caa,pointer:#c4a7e7
+	--color=marker:#eb6f92,spinner:#f6c177,header:#31748F'
+
+# ---- SSH --------------------------------------------------------------
+if [ -n "$IS_MAC" ]; then
+  ssh-add --apple-load-keychain -q 2>/dev/null
+elif command -v keychain >/dev/null; then
+  # Load every private key that has a matching .pub
+  ssh_keys=()
+  for pub in "$HOME"/.ssh/*.pub(N); do
+    [ -f "${pub%.pub}" ] && ssh_keys+=("${pub%.pub}")
+  done
+  (( ${#ssh_keys} )) && eval "$(keychain --eval --quiet "${ssh_keys[@]}")"
+  unset ssh_keys pub
+fi
+
+# ---- Machine-specific settings (never committed) ----------------------
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+# ---- Plugins (syntax-highlighting must stay last) ----------------------
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  [ -f "$HOME/.zsh/$plugin/$plugin.zsh" ] && source "$HOME/.zsh/$plugin/$plugin.zsh"
+done
+unset plugin

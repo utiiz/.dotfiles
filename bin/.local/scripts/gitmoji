@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-selected=$(cat ~/.dotfiles/git/.gitmoji | jq '.gitmojis[] | "\(.emoji) \(.code) - \(.description)"' | fzf | sed 's/\"\(.*\) \(:.*:\).*/\1/')
-echo git cm \"$selected Text\" | xclip -in -selection clipboard

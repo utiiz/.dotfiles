@@ -1,0 +1,22 @@
+[core]
+  autocrlf = false
+  editor = nvim
+  excludesfile = ~/.config/git/ignore
+[alias]
+  cm = commit -m
+  alias = ! git config --get-regexp ^alias\\. | sed -e s/^alias\\.// -e s/\\ /\\ =\\ /
+  lint = "!f() { git diff HEAD --name-only --diff-filter=ACMR -z | xargs -0 -r -n 50 npx eslint --; }; f"
+  todo = ! git grep --extended-regexp -I --line-number --break --heading --color=auto 'TODO|FIXME'
+  todo-list = ! git grep --extended-regexp -I --line-number --count 'TODO|FIXME'
+  st = status
+  d = ! git diff --name-only | fzf -m --ansi --preview "git diff --color=always -- {-1}"
+  co = checkout
+  up = !git fetch origin && git pull
+[user]
+  email = t.kervran29@gmail.com
+  name = Tanguy Kervran
+[pull]
+  rebase = true
+# Per machine: credential helper, and the work email if needed
+[include]
+  path = ~/.gitconfig.local

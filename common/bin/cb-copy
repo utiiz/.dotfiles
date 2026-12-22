@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Copy stdin to the system clipboard: macOS, WSL or Linux. Arguments are ignored.
+if command -v pbcopy >/dev/null; then
+  pbcopy
+elif command -v clip.exe >/dev/null; then
+  # clip.exe needs UTF-16, otherwise accents and emojis are broken
+  iconv -f UTF-8 -t UTF-16LE | clip.exe
+else
+  xclip -in -selection clipboard
+fi

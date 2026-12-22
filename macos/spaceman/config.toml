@@ -1,0 +1,48 @@
+# https://github.com/anomalyco/spaceman/blob/dev/docs/configuration.md
+# Reloaded live. Settings changed in the app are written here, through the symlink.
+version = 1
+
+[settings]
+# sketchybar already shows the workspaces
+hud = false
+menu_bar_icon = "compact"
+layout = "dwindle"
+mouse_follows_focus = "display"
+
+[settings.gaps]
+inner = 10
+outer = 10
+# Room for sketchybar
+top = 50
+
+[labs]
+focus_border = true
+
+# 1 Dev, 2 Browser, 3 Communication, 4 Music, 5 Test, 6 Infra
+[[workspaces]]
+workspace = 2
+monitor = "secondary"
+
+[[workspaces]]
+workspace = 6
+monitor = "main"
+
+[[rules]]
+title_contains = "Picture-in-Picture"
+action = "pin"
+
+# Built-in shortcuts already match komorebi: alt+hjkl, alt+shift+hjkl,
+# alt+1..6, alt+shift+1..6, alt+shift+f. The ones below fill the gaps.
+[shortcuts.bindings]
+# Same as komorebi
+"alt+t" = "float"
+"alt+x" = "layout"
+"alt+shift+r" = "retile"
+# Same as the former AeroSpace config
+"alt+f" = "fullscreen"
+"ctrl+1" = "switch 1"
+"ctrl+2" = "switch 2"
+"ctrl+3" = "switch 3"
+"ctrl+4" = "switch 4"
+"ctrl+5" = "switch 5"
+"ctrl+6" = "switch 6"

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Pick a line from the private snippets file and copy it
+file="$HOME/.config/dotfiles/snippets.txt"
+[[ -s $file ]] || { echo "No snippets: add one per line to $file"; exit 1; }
+selected=$(fzf --prompt="Pick a snippet: " < "$file")
+[[ -z $selected ]] && exit 0
+printf '%s' "$selected" | cb-copy
+echo "Copied to clipboard!"

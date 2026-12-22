@@ -1,119 +1,185 @@
-# .dotfiles
+# .dotfiles 2027
 
-Branche `alexi_config` : poste Windows 11 + Debian (WSL2).
-Les dossiers `aerospace`, `sketchybar` et `ghostty` viennent de la config macOS et ne servent pas ici.
+Le même environnement sur **Windows** (komorebi + yasb, et Debian dans WSL) et sur **macOS** (Spaceman + sketchybar).
 
-## Ce que j'utilise
+[Installer](#installer) · [Après l'installation](#après-linstallation) · [.env GitLab](#env-gitlab) · [Outils](#outils) · [Raccourcis](#raccourcis) · [Au quotidien](#au-quotidien) · [Dépannage](#dépannage)
+
+## Installer
+
+Les scripts installent les paquets, relient les configs et peuvent être relancés sans risque. Un fichier déjà présent est gardé sous `<nom>.bak-<date>`.
+
+### Windows 11
+
+Dans PowerShell, **sans** droits administrateur :
+
+```powershell
+irm https://raw.githubusercontent.com/utiiz/.dotfiles/2027/install.ps1 | iex
+```
+
+Le script installe la partie Windows, puis Debian. Si WSL n'a jamais été activé, Windows demande les droits administrateur et un redémarrage : redémarre, puis relance la même commande.
+
+### macOS (Apple silicon, macOS 14 ou plus)
+
+Dans Terminal :
+
+```sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/utiiz/.dotfiles/2027/install.sh)"
+```
+
+Homebrew et SF Pro demandent ton mot de passe.
+
+### Debian seul
+
+```sh
+sudo apt update && sudo apt install -y curl
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/utiiz/.dotfiles/2027/install.sh)"
+```
+
+### Options
+
+| Commande | Effet |
+| --- | --- |
+| `./install.sh --links` | Relie seulement les configs |
+| `.\install.ps1 -SkipWsl` | Windows sans Debian |
+| `.\install.ps1 -NoStart` | N'ouvre pas komorebi et yasb |
+
+## Après l'installation
+
+Ce que les scripts ne peuvent pas faire à ta place.
+
+### Partout
+
+1. Ouvrir un **nouveau terminal**, lancer `nvim` une fois et attendre la fin des installations (plugins, puis Mason).
+2. Créer une clé SSH et l'ajouter à GitHub ou GitLab. Toute clé de `~/.ssh` qui a son `.pub` est chargée automatiquement.
+   ```sh
+   ssh-keygen -t ed25519 -C "ton@email"
+   cat ~/.ssh/id_ed25519.pub
+   ```
+3. Mettre l'email de la mission dans `~/.gitconfig.local` si besoin.
+4. Remplir le [.env GitLab](#env-gitlab) pour le widget d'activité.
+
+### macOS
+
+1. **Spaceman** : accepter l'accès Accessibilité (Réglages Système › Confidentialité et sécurité › Accessibilité), puis activer « Launch at login » dans ses réglages.
+2. **Barre des menus** : la masquer automatiquement (Réglages Système, recherche « barre des menus »), sinon elle recouvre sketchybar.
+3. **Trackpad** : régler « Balayer entre les apps en plein écran » sur 4 doigts ou désactivé, car Spaceman utilise 3 doigts.
+4. Désinstaller AeroSpace s'il est présent : deux gestionnaires de fenêtres se gênent.
 
 ### Windows
 
-| Outil | Rôle | Fichiers |
+1. **Windows Terminal** : choisir « Debian (dotfiles) » comme profil par défaut (police, couleurs et transparence déjà réglées).
+2. **Mode développeur** (facultatif) : avec lui, les configs sont des liens. Sans lui ce sont des copies, à rafraîchir avec `install.ps1` après chaque `git pull`.
+
+### À installer en plus selon la mission
+
+Non inclus : navigateur (Zen), VS Code, Docker ou Rancher Desktop, client VPN, CLI cloud (`mise use -g awscli`), Java pour le plugin SonarQube de Neovim, Rust (`mise use -g rust`), Go (`mise use -g go`).
+
+## .env GitLab
+
+Un seul `.env`, pour le widget d'activité GitLab de la barre. L'installation crée le fichier vide ; tant qu'il l'est, le widget reste caché.
+
+| Système | Fichier |
+| --- | --- |
+| Windows | `%USERPROFILE%\.config\yasb\.env` |
+| macOS | `~/.config/dotfiles/.env` |
+
+| Variable | Exemple | Où la trouver |
 | --- | --- | --- |
-| komorebi 0.1.41 (scoop) | Tiling | `windows/komorebi/` |
-| whkd (scoop) | Raccourcis clavier | `windows/whkd/whkdrc` |
-| yasb (depuis les sources, commit `2499461d`) | Barre | `windows/yasb/` |
-| JetBrainsMono Nerd Font | Police et icônes | à installer |
-| Windows Terminal | Terminal (réglages par défaut) | non versionné |
+| `GITLAB_URL` | `https://gitlab.com` | L'adresse du GitLab de la mission, sans rien après le domaine |
+| `GITLAB_USER_ID` | `1234567` | Sur ta page de profil GitLab : menu ⋮ › « Copy user ID ». C'est un nombre, pas ton pseudo |
+| `GITLAB_TOKEN` | `glpat-…` | Avatar › Edit profile › Access tokens › Add new token, avec le scope **`read_api`** uniquement et une date d'expiration |
 
-### Debian 13 (WSL2)
-
-| Outil | Rôle | Fichiers |
-| --- | --- | --- |
-| zsh, autosuggestions, syntax-highlighting | Shell | `zsh/` |
-| starship | Prompt | `starship/` |
-| tmux + tpm | Multiplexeur (resurrect, continuum, yank, copycat, vim-tmux-navigator, rose-pine) | `tmux/` |
-| Neovim 0.13-dev (compilé, `c7ea9c075a`) | Éditeur, base kickstart et `vim.pack` | `nvim/` |
-| git | Alias et identité | `git/` |
-| tmux-sessionizer, cht.sh, gitmoji | Scripts | `bin/` |
-| fzf, ripgrep, eza, zoxide, keychain, jq | CLI | `debian/packages.txt` |
-| nvm (Node 24), rustup, podman, kubectl | Dev | `debian/packages.txt` pour podman |
-
-Outils Mason : lua-language-server, prettier, prettierd, stylua, typescript-language-server, vtsls, vue-language-server.
-
-## Mes modifications
-
-### komorebi (par rapport à l'exemple officiel)
-- 6 workspaces nommés 1 à 6, tous en BSP, sur chacun des 2 écrans
-- Marges de 5 au lieu de 20, bordures désactivées
-- `whkdrc` : identique au modèle officiel
-- `komorebi.bar.json` : gardé pour référence, la barre utilisée est yasb
-
-### yasb
-- Workspaces affichés en pastilles, une couleur par workspace actif, workspaces vides visibles
-- Fond de la barre et des popups translucide
-- Barre : home et activité GitLab / workspaces / volume, notifications, horloge, power
-- Widget maison `gitlab_activity` : carrés des 7 derniers jours et heatmap de 6 mois au clic
-- Scripts de lancement au démarrage et de rechargement
-
-### Neovim
-- Vue : `vue_ls` et plugin TypeScript Vue dans `ts_ls`
-- Formatage à la sauvegarde JS/TS/JSX/TSX/Vue avec prettierd, jamais par le LSP
-- Tri des imports manuel (`<leader>oi`), plus à la sauvegarde
-- `<leader>sg` ignore les `*.spec.ts`, `<leader>sa` cherche partout
-- `<leader>se` : recherche d'endpoints ; `<leader>yp` : copie la commande de test du fichier
-- Presse-papiers Windows via WSL, plugin SonarQube, commandes neotest selon le projet
-- `nvim-pack-lock.json` versionné pour figer les plugins
-
-### Shell, tmux, git
-- zsh : zoxide, keychain, `eza` à la place de `exa`, chemins des scripts et de VS Code
-- starship : dossier en gras avec 📁, branche 🦊, `git_metrics` activé
-- tmux : chemin complet de tmux-sessionizer, `PATH` mis à jour
-- git : alias `lint` (eslint sur les fichiers modifiés)
-
-## Installation
-
-### Windows (PowerShell)
-
-```powershell
-scoop bucket add extras
-scoop install git komorebi whkd
-git clone -b alexi_config https://github.com/utiiz/.dotfiles "$HOME\.dotfiles"
-$d = "$HOME\.dotfiles\windows"
-New-Item -ItemType Directory -Force "$HOME\.config\yasb", "$HOME\.bin"
-Copy-Item "$d\komorebi\*" $HOME
-Copy-Item "$d\whkd\whkdrc" "$HOME\.config\"
-Copy-Item "$d\yasb\config\config.yaml", "$d\yasb\config\styles.css" "$HOME\.config\yasb\"
-Copy-Item "$d\yasb\config\.env.example" "$HOME\.config\yasb\.env"   # puis le remplir
-komorebic fetch-app-specific-configuration
-komorebic enable-autostart --whkd
-```
-
-yasb et le widget GitLab :
-
-```powershell
-git clone https://github.com/amnweb/yasb "$HOME\.bin\yasb"
-git -C "$HOME\.bin\yasb" checkout 2499461d
-Copy-Item "$d\yasb\widget\core" "$HOME\.bin\yasb\src" -Recurse -Force
-Copy-Item "$d\yasb\scripts\*" "$HOME\.bin\"
-py -3.14 -m pip install "$HOME\.bin\yasb"
-& "$HOME\.bin\yasb_autostart.ps1"
-```
-
-Sans GitLab, retirer `gitlab_activity` de la section `left` de `config.yaml`.
-`yasb_reload.ps1` arrête tous les processus `pythonw`, pas seulement yasb.
-
-### Debian
+Vérifier les trois valeurs (un JSON doit s'afficher) :
 
 ```sh
-git clone -b alexi_config https://github.com/utiiz/.dotfiles ~/.dotfiles
-sudo apt install $(cat ~/.dotfiles/debian/packages.txt)
-mkdir -p ~/.config ~/.zsh ~/bin/.local
-ln -s ~/.dotfiles/zsh/.zshrc ~/.zshrc
-ln -s ~/.dotfiles/zsh/.zshenv ~/.zshenv
-ln -s ~/.dotfiles/git/.gitconfig ~/.gitconfig
-ln -s ~/.dotfiles/tmux/.tmux.conf ~/.tmux.conf
-ln -s ~/.dotfiles/nvim ~/.config/nvim
-ln -s ~/.dotfiles/starship/.config/starship.toml ~/.config/starship.toml
-ln -s ~/.dotfiles/bin/.local/scripts ~/bin/.local/scripts
-git clone https://github.com/zsh-users/zsh-autosuggestions ~/.zsh/zsh-autosuggestions
-git clone https://github.com/zsh-users/zsh-syntax-highlighting ~/.zsh/zsh-syntax-highlighting
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+source ~/.config/dotfiles/.env
+curl -s -H "PRIVATE-TOKEN: $GITLAB_TOKEN" "$GITLAB_URL/api/v4/users/$GITLAB_USER_ID/events?per_page=1"
 ```
 
-À installer à part : rustup, nvm, starship, zoxide, Neovim, kubectl.
+Puis recharger la barre : `sketchybar --reload` sur Mac, `~\.dotfiles\windows\yasb\reload.ps1` sur Windows.
 
-À adapter sur une nouvelle machine : le chemin VS Code et `/home/tuteaz` dans `.zshrc`, le nom de clé SSH passé à `keychain`.
+**En fin de mission, révoque le token** depuis la même page GitLab.
 
-## Jamais versionné
+### Autres fichiers privés
 
-Clés SSH, `.gitlab_token`, `.git-credentials`, `.kube`, `.aws`, `.azure`, `~/.config/yasb/.env`.
+Créés par l'installation (sous Debian et macOS) et jamais versionnés :
+
+| Fichier | Contenu |
+| --- | --- |
+| `~/.zshrc.local` | Alias, variables et proxy de la mission |
+| `~/.gitconfig.local` | Email de la mission, stockage des identifiants |
+| `~/.config/dotfiles/nvim.lua` | Réglages Neovim privés, comme les domaines GitLab internes de git-blame |
+| `~/.config/dotfiles/snippets.txt` | Une ligne par texte à copier avec `snippet` |
+
+## Outils
+
+### Communs à macOS et Debian
+
+| Outil | Rôle | Config |
+| --- | --- | --- |
+| zsh, autosuggestions, syntax-highlighting | Shell | `common/zsh` |
+| starship | Prompt | `common/starship` |
+| tmux + tpm | Sessions (resurrect, continuum, yank, vim-tmux-navigator, rose-pine) | `common/tmux` |
+| Neovim 0.13 | Éditeur (kickstart, `vim.pack`, versions figées) | `common/nvim` |
+| git | Alias et identité | `common/git` |
+| [mise](https://mise.jdx.dev) | Installe Neovim, Node 24, bun, starship, zoxide, fzf, ripgrep, jq, kubectl et tree-sitter ; remplace nvm et lit les `.nvmrc` | `common/mise` |
+| eza | `ll` | Homebrew ou apt |
+| `tmux-sessionizer`, `tmux-cht`, `gitmoji`, `snippet`, `cb-copy` | Scripts | `common/bin` |
+
+### Par système
+
+| Rôle | Windows | macOS |
+| --- | --- | --- |
+| Paquets | Scoop (`windows/scoop.txt`) + apt (`debian/packages.txt`) | Homebrew (`macos/Brewfile`) |
+| Fenêtres | komorebi (`windows/komorebi`) | [Spaceman](https://github.com/anomalyco/spaceman) (`macos/spaceman`) |
+| Raccourcis | whkd (`windows/whkd`) | Spaceman |
+| Barre | yasb depuis les sources (`windows/yasb`) | sketchybar (`macos/sketchybar`) |
+| Terminal | Windows Terminal (`windows/terminal`) | Ghostty (`macos/ghostty`) |
+| Polices | JetBrainsMono Nerd Font | JetBrainsMono Nerd Font, SF Pro |
+| Conteneurs | podman (Debian) | à installer |
+
+Le cask Homebrew de Spaceman est `anomaly-spaceman`. `spaceman` tout court est une autre application.
+
+## Raccourcis
+
+| Action | Windows | macOS |
+| --- | --- | --- |
+| Aller au workspace 1 à 6 | `alt+1…6` | `alt+1…6` ou `ctrl+1…6` |
+| Y envoyer la fenêtre | `alt+shift+1…6` | `alt+shift+1…6` |
+| Focus | `alt+h/j/k/l` | `alt+h/j/k/l` |
+| Déplacer | `alt+shift+h/j/k/l` | `alt+shift+h/j/k/l` |
+| Plein écran | `alt+shift+f` | `alt+shift+f` ou `alt+f` |
+| Flottant | `alt+t` | `alt+t` |
+| Inverser la disposition | `alt+x` / `alt+y` | `alt+x` |
+| Réorganiser | `alt+shift+r` | `alt+shift+r` |
+| Fermer | `alt+q` | `cmd+w` |
+
+Sur Mac, les workspaces sont partagés entre les écrans (le 2 va sur le second). Sur Windows, chaque écran a ses 6 workspaces.
+
+tmux (`ctrl+a` puis) : `f` projets, `g` gitmoji, `i` cht.sh, `r` recharger.
+
+## Au quotidien
+
+- **Modifier une config :** édite le fichier, il est relié au dépôt, puis commite depuis `~/.dotfiles`. Sur Windows sans mode développeur, modifie-la dans `~\.dotfiles` et relance `install.ps1`.
+- **Mettre à jour :** `git -C ~/.dotfiles pull`, puis relance le script. Windows et Debian ont chacun leur clone.
+- **Ajouter un outil :** `common/mise/config.toml` pour les deux systèmes, sinon `Brewfile`, `packages.txt` ou `scoop.txt`.
+- **Tests :** chaque push lance les vrais scripts sur des machines Windows, macOS et Debian vierges (`.github/workflows/install.yml`). WSL lui-même et l'affichage des barres n'y sont pas testés.
+
+```text
+install.sh / install.ps1   installation
+common/                    macOS et Debian
+macos/  windows/  debian/  propre à chaque système
+test/                      vérifications lancées par la CI
+```
+
+## Dépannage
+
+| Problème | Solution |
+| --- | --- |
+| Rien ne se télécharge (proxy d'entreprise) | Sur Windows, le proxy système est repris automatiquement. Sur Mac et Debian : `export https_proxy=http://hote:port http_proxy=http://hote:port` avant l'installation, puis dans `~/.zshrc.local` |
+| `~/.dotfiles exists on another branch` | `git -C ~/.dotfiles fetch`, puis `git -C ~/.dotfiles switch 2027` |
+| mise : erreur 403 ou « rate limit » | Limite GitHub par adresse IP : attendre une heure ou définir `MISE_GITHUB_TOKEN`, puis `mise install` |
+| yasb n'apparaît pas | Lire `~\.config\yasb\yasb.log` |
+| Les pastilles du Mac ne bougent pas | `spaceman ctl status` doit répondre, puis `sketchybar --reload` |
+| Fenêtres perdues hors écran (Mac) | `spaceman ctl pause` les ramène |
+| Plus aucun raccourci sur Mac | Un champ mot de passe actif bloque `alt` : le quitter, ou utiliser `ctrl+1…6` |

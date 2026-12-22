@@ -1,0 +1,17 @@
+# Same tools, same versions, on macOS and Debian.
+# Upgrade: `mise outdated --bump`, then `mise upgrade --bump`.
+[tools]
+neovim = "0.13"
+node = "24"
+bun = "latest"
+starship = "latest"
+zoxide = "latest"
+fzf = "latest"
+ripgrep = "latest"
+jq = "latest"
+kubectl = "latest"
+tree-sitter = "latest"
+
+[settings]
+# Projects keep choosing their Node version with .nvmrc, as with nvm
+idiomatic_version_file_enable_tools = ["node"]

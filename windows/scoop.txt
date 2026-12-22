@@ -1,0 +1,6 @@
+komorebi
+whkd
+uv
+JetBrainsMono-NF
+JetBrainsMono-NF-Mono
+JetBrainsMono-NF-Propo

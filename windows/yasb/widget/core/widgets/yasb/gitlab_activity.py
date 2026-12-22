@@ -83,6 +83,11 @@ class GitlabActivityWidget(BaseWidget):
         self.register_callback("toggle_menu", self._toggle_menu)
         self.callback_left = "toggle_menu"
 
+        # Not configured (.env missing or empty): keep the bar clean
+        if not (self.config.gitlab_url and self.config.username and self.config.token):
+            self.hide()
+            return
+
         self._fetch_and_render()
         self._timer = QTimer(self)
         self._timer.setInterval(self.config.refresh_interval)

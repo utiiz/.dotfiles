@@ -1,0 +1,18 @@
+tap "FelixKratz/formulae"
+
+# CLI (the rest comes from common/mise/config.toml)
+brew "git"
+brew "mise"
+brew "tmux"
+brew "eza"
+brew "cmake"
+brew "FelixKratz/formulae/sketchybar"
+
+# Apps
+cask "ghostty"
+# Not "spaceman": that cask is an unrelated menu bar app
+cask "anomaly-spaceman"
+
+# Fonts
+cask "font-jetbrains-mono-nerd-font"
+cask "font-sf-pro"

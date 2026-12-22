@@ -1,8 +1,4 @@
-tmux/plugins/
-
-nvim/.config/nvim/plugin/packer_compiled.lua
-
-lazy-lock.json
-
-# Secrets
 .env
+.DS_Store
+lazy-lock.json
+__pycache__/

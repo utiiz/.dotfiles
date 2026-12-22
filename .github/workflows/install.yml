@@ -1,0 +1,59 @@
+name: install
+
+# Runs the real installers on blank machines
+on:
+  push:
+    branches: ["2027"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTFILES_BRANCH: ${{ github.ref_name }}
+  DOTFILES_NO_START: "1"
+  # Avoids the anonymous GitHub download limit
+  MISE_GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  debian:
+    runs-on: ubuntu-latest
+    container: debian:13
+    timeout-minutes: 20
+    steps:
+      - name: Create a normal user, as on a new WSL
+        run: |
+          apt-get update -qq && apt-get install -y -qq sudo curl ca-certificates
+          useradd -m -s /bin/bash me
+          echo 'me ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/me
+      - name: Install from the one-liner
+        run: |
+          sudo -E -H -u me bash -c 'cd && bash -c "$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/install.sh")"'
+      - name: Check
+        run: sudo -E -H -u me bash -c 'cd && bash ~/.dotfiles/test/check.sh'
+      - name: Second run changes nothing
+        run: sudo -E -H -u me bash -c 'cd && ~/.dotfiles/install.sh && ! ls -d ~/.*.bak-* ~/.config/*.bak-* 2>/dev/null | grep -v bashrc'
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install from the one-liner
+        run: cd && bash -c "$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/install.sh")"
+      - name: Check
+        run: bash ~/.dotfiles/test/check.sh
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: .\install.ps1 -SkipWsl -NoStart
+      - name: Check
+        run: .\test\check.ps1
+      - name: Second run
+        run: .\install.ps1 -SkipWsl -NoStart

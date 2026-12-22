@@ -1,0 +1,38 @@
+{
+  "profiles": [
+    {
+      "guid": "{7d1f3c52-5b0e-4a57-9c1b-2f6d0e2027aa}",
+      "name": "Debian (dotfiles)",
+      "commandline": "wsl.exe -d Debian --cd ~",
+      "colorScheme": "Rose Pine",
+      "font": { "face": "JetBrainsMono Nerd Font Mono", "size": 11 },
+      "opacity": 80,
+      "useAcrylic": true
+    }
+  ],
+  "schemes": [
+    {
+      "name": "Rose Pine",
+      "background": "#191724",
+      "foreground": "#E0DEF4",
+      "cursorColor": "#E0DEF4",
+      "selectionBackground": "#403D52",
+      "black": "#26233A",
+      "red": "#EB6F92",
+      "green": "#31748F",
+      "yellow": "#F6C177",
+      "blue": "#9CCFD8",
+      "purple": "#C4A7E7",
+      "cyan": "#EBBCBA",
+      "white": "#E0DEF4",
+      "brightBlack": "#6E6A86",
+      "brightRed": "#EB6F92",
+      "brightGreen": "#31748F",
+      "brightYellow": "#F6C177",
+      "brightBlue": "#9CCFD8",
+      "brightPurple": "#C4A7E7",
+      "brightCyan": "#EBBCBA",
+      "brightWhite": "#E0DEF4"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+dir="$HOME/.config/tmux-cht"
+selected=$(cat "$dir/languages" "$dir/command" | fzf)
+[[ -z $selected ]] && exit 0
+
+read -rp "Enter Query: " query
+
+if grep -qsx "$selected" "$dir/languages"; then
+    query=$(echo "$query" | tr ' ' '+')
+    tmux neww bash -c "curl -s cht.sh/$selected/$query | less -R"
+else
+    tmux neww bash -c "curl -s cht.sh/$selected~$query | less -R"
+fi

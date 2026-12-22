@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+selected=$(jq -r '.gitmojis[] | "\(.emoji) \(.code) - \(.description)"' ~/.config/git/gitmoji.json | fzf)
+[[ -z $selected ]] && exit 0
+printf 'git cm "%s Text"' "${selected%% *}" | cb-copy
