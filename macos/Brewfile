@@ -1,12 +1,11 @@
-tap "FelixKratz/formulae"
-
 # CLI (the rest comes from common/mise/config.toml)
 brew "git"
 brew "mise"
 brew "tmux"
 brew "eza"
 brew "cmake"
-brew "FelixKratz/formulae/sketchybar"
+# Outside Homebrew: only this formula is trusted, not the whole tap
+brew "FelixKratz/formulae/sketchybar", trusted: true
 
 # Apps
 cask "ghostty"
