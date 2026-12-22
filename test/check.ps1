@@ -9,10 +9,12 @@ function Test-That($name, [scriptblock]$test) {
     if ($env:CI) { Write-Host "::error::${name}: $($detail -replace '\r?\n', '%0A')" }
     $script:failed = $true
 }
+# As in a new terminal: reload PATH from the registry
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 $startup = [Environment]::GetFolderPath('Startup')
 $yasb = "$HOME\.bin\yasb"
 
-foreach ($command in 'komorebic', 'whkd', 'uv', 'git') {
+foreach ($command in 'scoop', 'komorebic', 'whkd', 'uv', 'git') {
     Test-That $command { Get-Command $command -ErrorAction SilentlyContinue }
 }
 foreach ($file in "$HOME\komorebi.json", "$HOME\applications.json", "$HOME\.config\whkdrc",

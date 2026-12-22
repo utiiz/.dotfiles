@@ -28,7 +28,7 @@ if [ "$(uname -s)" = Darwin ]; then
 fi
 
 # First start: installs the plugins from the lockfile
-zsh -ic 'nvim --headless "+qa"' >/tmp/nvim.log 2>&1 </dev/null
+zsh -ic 'nvim --headless "+lua assert(vim.fn.maparg(\" se\", \"n\") ~= \"\", \"plugins not loaded\")" "+qa"' >/tmp/nvim.log 2>&1 </dev/null
 status=$?
 if [ "$status" -ne 0 ] || grep -qE 'E[0-9]+:|Error' /tmp/nvim.log; then
   failed "nvim starts (exit code $status)" "$(cat /tmp/nvim.log)"

@@ -39,7 +39,7 @@ jobs:
         run: sudo -E -H -u me bash -c 'cd && ~/.dotfiles/install.sh && ! ls -d ~/.*.bak-* ~/.config/*.bak-* 2>/dev/null | grep -v bashrc'
 
   macos:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - name: Install from the one-liner
