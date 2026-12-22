@@ -20,7 +20,8 @@ done
 
 if [ "$(uname -s)" = Darwin ]; then
   config="$HOME/Library/Application Support/Spaceman/config.toml"
-  ok "Spaceman config" spaceman config-check "$config"
+  # Spaceman only exists for Apple silicon
+  [ "$(uname -m)" != arm64 ] || ok "Spaceman config" spaceman config-check "$config"
   ok "Spaceman config is linked" test -L "$config"
   ok "sketchybar" command -v sketchybar
   ok "Ghostty" test -d /Applications/Ghostty.app
